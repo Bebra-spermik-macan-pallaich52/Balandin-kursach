@@ -4,8 +4,10 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.database import get_session
+from app.routes import router
 
 app = FastAPI(title="АРМ учета производственных задач")
+app.include_router(router)
 
 
 @app.get("/health/live")
