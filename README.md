@@ -1,76 +1,52 @@
-# Учёт производственных задач
+# АРМ учёта производственных задач
 
-FastAPI-приложение для подразделений, сотрудников и производственных задач.
-Нужны Python 3.11+ и PostgreSQL 17.
+REST-сервис курсового проекта Баландина Артёма Александровича по МДК 05.03 «Тестирование информационных систем». Сервис ведёт подразделения, сотрудников и задачи предприятия, разграничивает доступ по ролям и формирует отчёты Word и Excel.
 
-## Настройки
+- [Пояснительная записка](docs/coursework.docx)
+- [Справочник API, роли и примеры](docs/api.md)
+- [Сопоставление с заданием и образцом](docs/comparison.md)
+- [Результаты проверок](docs/api-verification.md)
+- [ER-диаграмма](docs/erd.svg) и [словарь данных](docs/data_dictionary.md)
 
-Создайте в PostgreSQL пользователя и две базы: основную и отдельную для тестов.
-В `.env` укажите их адреса в `DATABASE_URL` и `TEST_DATABASE_URL`.
-Формат адреса: `postgresql+psycopg://логин:пароль@localhost:5432/имя_базы`.
-Переменные окружения имеют приоритет над `.env`. После изменения настроек
-перезапустите приложение.
+## Развёртывание
 
-## Запуск
+Нужны Python 3.11+ и PostgreSQL 17. Создайте пользователя PostgreSQL с правами владельца двух пустых баз, например `balandin` и `balandin_test`. Тесты создают и удаляют временные схемы только в тестовой базе.
 
-В PowerShell из папки проекта:
+Задайте собственные адреса подключения в `DATABASE_URL` и `TEST_DATABASE_URL`, а также случайный секрет `JWT_SECRET` длиной от 32 байт. Сервис сначала читает переменные процесса, затем локальный `.env`. Используйте `postgresql+psycopg://ПОЛЬЗОВАТЕЛЬ:ПАРОЛЬ@127.0.0.1:5432/ИМЯ_БАЗЫ`. Спецсимволы пароля в URL кодируются. Для работы на учебной базе храните локальные значения вне репозитория.
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\alembic.exe upgrade head
-.\.venv\Scripts\uvicorn.exe app.main:app --reload
+Команды для Bash из корня проекта:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-dev.txt
+export JWT_SECRET="$(.venv/bin/python -c 'import secrets; print(secrets.token_urlsafe(48))')"
+.venv/bin/python -m alembic upgrade head
+.venv/bin/python -m scripts.bootstrap_admin admin admin@example.test Иванов Иван +70000000000
+.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Если `.venv` уже есть, первую команду пропустите.
-На Linux/macOS вместо `.venv\Scripts\` используйте `.venv/bin/`.
+В PowerShell используйте `python -m venv .venv` и путь `.\.venv\Scripts\python.exe`. Для переменных используйте `$env:DATABASE_URL`, `$env:TEST_DATABASE_URL` и `$env:JWT_SECRET`. При смене JWT-секрета существующие токены перестают действовать.
 
-Откройте [Swagger](http://127.0.0.1:8000/docs), выберите маршрут и нажмите
-**Try it out → Execute**. Все поля запросов показаны там.
-[Проверка БД](http://127.0.0.1:8000/api/v1/health) должна вернуть
-`{"status":"ok","database":"ok"}`.
+`bootstrap_admin` создаёт первого администратора со служебным отделом и карточкой сотрудника. Команда запрашивает пароль дважды без отображения. Создайте остальных сотрудников через Swagger, затем свяжите их карточки с учётными записями. Пример для сотрудника с ID 2:
 
-## Маршруты
-
-Адреса: `/api/v1/departments` — подразделения,
-`/api/v1/employees` — сотрудники, `/api/v1/tasks` — задачи.
-Для каждого адреса доступны одинаковые действия:
-
-| Запрос | Действие |
-| --- | --- |
-| `GET` | Получить список |
-| `GET /{id}` | Посмотреть одну запись |
-| `POST` | Создать запись |
-| `PUT /{id}` | Заменить все изменяемые поля; пропущенные необязательные сбрасываются |
-| `PATCH /{id}` | Изменить только переданные поля |
-| `DELETE /{id}` | Удалить запись |
-
-`{id}` — номер записи. Для списка доступны `offset` и `limit` (от 1 до 100).
-Ошибка `404` означает, что запись не найдена, `409` — повтор уникальных данных
-или запрет удаления связанной записи, `422` — неверные данные.
-
-Для создания задачи нужен `created_by_id` существующего пользователя.
-При смене `status_code` передавайте `changed_by_id`. Состояния: `new`,
-`in_progress`, `done`, `cancelled`. Для `done` нужен исполнитель `assignee_id`;
-время завершения и история сохраняются автоматически. Срок `due_at`
-передавайте с часовым поясом и не раньше создания задачи.
-Авторизация пока не реализована.
-
-## Учебные данные и тесты
-
-Загрузить учебные записи, включая пользователей, можно командой:
-
-```powershell
-.\.venv\Scripts\python.exe -m scripts.seed_demo
+```bash
+.venv/bin/python -m scripts.create_account 2 worker --role employee
 ```
 
-Номера пользователей для задач можно посмотреть в таблице `users` через pgAdmin.
+Роли для этой команды: `admin`, `director`, `department_head`, `employee`. При наличии готовой карточки первого администратора используйте `create_account` вместо `bootstrap_admin`. Для учебных данных есть `python -m scripts.seed_demo`. Учебные аккаунты, созданные наполнением, отключены.
 
-Запустить проверки:
+## Быстрая проверка
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\.venv\Scripts\python.exe -m pytest -q
+1. Откройте Swagger на локальном сервере по пути `/docs`. Вызовите `GET /api/v1/health`. Ответ содержит `"database":"ok"`, когда миграции применены.
+2. Выполните `POST /api/v1/auth/login` с логином и паролем. Введите значение `access_token` в **Authorize**, затем вызовите `GET /api/v1/auth/me`.
+3. Администратор может выгрузить списочную численность через `GET /api/v1/reports/headcount/xlsx`.
+4. Для полного прогона выполните `.venv/bin/python -m pytest -q` с отдельной тестовой базой.
+
+В облачной среде с подготовленным помощником сервис запускается командой `/workspace/.balandin-dev/run serve` на порту 3000. Для проверки входа перед запуском задайте `JWT_SECRET`. Для создания администратора в той же БД используйте отдельную команду из каталога проекта:
+
+```bash
+IFS='=' read -r key pg_password < /workspace/.balandin-dev/postgres.env
+DATABASE_URL="postgresql+psycopg://postgres:${pg_password}@127.0.0.1:55432/balandin" \
+  .venv/bin/python -m scripts.bootstrap_admin admin admin@example.test Иванов Иван +70000000000
+unset pg_password
 ```
-
-Тесты используют временные схемы в `TEST_DATABASE_URL` и удаляют их после проверки.

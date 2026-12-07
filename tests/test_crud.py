@@ -5,9 +5,10 @@ from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.auth import current_user
 from app.database import get_session
 from app.main import app
-from app.models import Task, TaskStatusHistory
+from app.models import Task, TaskStatusHistory, User
 
 
 @pytest.fixture
@@ -16,7 +17,13 @@ def client(database):
         with Session(database[0], expire_on_commit=False) as session:
             yield session
 
+    def admin_actor():
+        with Session(database[0]) as session:
+            user_id = session.scalar(select(User.id).order_by(User.id).limit(1))
+        return User(id=user_id, role_code="admin")
+
     app.dependency_overrides[get_session] = override
+    app.dependency_overrides[current_user] = admin_actor
     try:
         with TestClient(app) as client:
             yield client
@@ -291,7 +298,6 @@ def test_task_invalid_changes_preserve_task_and_history(client, sample, session)
     task = client.post("/api/v1/tasks", json=task_payload(sample)).json()
     path = f"/api/v1/tasks/{task['id']}"
     invalid_updates = [
-        {"status_code": "in_progress"},
         {"status_code": "in_progress", "changed_by_id": 999999999},
         {"status_code": "done", "changed_by_id": sample[3].id, "assignee_id": None},
         {"due_at": "2000-01-01T00:00:00+00:00"},

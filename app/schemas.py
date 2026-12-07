@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, ClassVar, Literal
 
 from pydantic import (
@@ -98,7 +98,7 @@ class TaskFields(InputModel):
 
 
 class TaskCreate(TaskFields):
-    created_by_id: Identifier
+    created_by_id: Identifier | None = None
 
 
 class TaskReplace(TaskFields):
@@ -157,3 +157,19 @@ class TaskRead(ReadModel):
     completed_by_id: int | None
     is_archived: bool
     is_overdue: bool
+
+
+class PersonalDataInput(InputModel):
+    passport_series: Annotated[str, StringConstraints(pattern=r"^[0-9]{4}$")]
+    passport_number: Annotated[str, StringConstraints(pattern=r"^[0-9]{6}$")]
+    passport_issued_by: Annotated[str, StringConstraints(min_length=1, max_length=500)]
+    passport_issued_on: date
+    inn: Annotated[str, StringConstraints(pattern=r"^[0-9]{12}$")]
+    snils: Annotated[str, StringConstraints(pattern=r"^[0-9]{11}$")]
+    registration_address: Annotated[str, StringConstraints(min_length=1, max_length=500)]
+
+
+class PersonalDataRead(PersonalDataInput):
+    model_config = ConfigDict(from_attributes=True)
+
+    employee_id: int
