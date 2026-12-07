@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: balandin
+      POSTGRES_USER: balandin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.local}
+    ports:
+      - "127.0.0.1:55433:5432"
+    volumes:
+      - balandin_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "balandin", "-d", "balandin"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  balandin_pgdata:

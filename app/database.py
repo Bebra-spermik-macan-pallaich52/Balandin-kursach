@@ -6,7 +6,9 @@ from sqlalchemy import create_engine
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
-load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+ROOT = Path(__file__).resolve().parents[1]
+load_dotenv(ROOT / ".env.local")
+load_dotenv(ROOT / ".env")
 
 
 def get_database_url(name="DATABASE_URL"):
