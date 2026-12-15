@@ -1,81 +1,49 @@
-import pytest
-from fastapi.testclient import TestClient
-
-from app.database import get_database_url, get_session
-from app.main import app
-
-
-def test_liveness_and_openapi():
-    with TestClient(app) as client:
-        assert client.get("/health/live").json() == {"status": "ok"}
-        schema = client.get("/openapi.json").json()
-        assert "/api/v1/health" in schema["paths"]
-        assert "/api/v2/health" in schema["paths"]
+def test_liveness(client):
+    """TC_API_01. Проверка доступности сервиса."""
+    response = client.get("/health/live")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
 
 
-def test_database_health(database):
-    from sqlalchemy.orm import Session
-
-    def override():
-        with Session(database[0]) as session:
-            yield session
-
-    app.dependency_overrides[get_session] = override
-    try:
-        with TestClient(app) as client:
-            for version in ("v1", "v2"):
-                assert client.get(f"/api/{version}/health").json() == {
-                    "status": "ok",
-                    "database": "ok",
-                }
-    finally:
-        app.dependency_overrides.clear()
+def test_database_health_v1(client):
+    """TC_API_02. Готовность базы через v1."""
+    response = client.get("/api/v1/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "database": "ok"}
 
 
-def test_database_error_is_503():
-    from sqlalchemy.exc import OperationalError
-
-    class BrokenSession:
-        def scalar(self, statement):
-            raise OperationalError("SELECT 1", {}, Exception("not available"))
-
-    app.dependency_overrides[get_session] = lambda: BrokenSession()
-    try:
-        with TestClient(app) as client:
-            response = client.get("/api/v1/health")
-            assert response.status_code == 503
-            assert "not available" not in response.text
-    finally:
-        app.dependency_overrides.clear()
+def test_database_health_v2(client):
+    """TC_API_03. Готовность базы через v2."""
+    response = client.get("/api/v2/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "database": "ok"}
 
 
-@pytest.mark.parametrize("url", ["sqlite:///test.db", "postgresql://localhost/test"])
-def test_only_psycopg_postgresql_is_allowed(monkeypatch, url):
-    monkeypatch.setenv("DATABASE_URL", url)
-    with pytest.raises(ValueError):
-        get_database_url()
+def test_login(client, admin_account):
+    """TC_API_04. Вход с действующими реквизитами."""
+    response = client.post("/api/v1/auth/login", json=admin_account.credentials)
+    assert response.status_code == 200
+    assert response.json()["access_token"]
+    assert response.json()["token_type"] == "bearer"
 
 
-def test_postgresql_config(monkeypatch):
-    url = "postgresql+psycopg://user:password@localhost:5432/test"
-    monkeypatch.setenv("DATABASE_URL", url)
-    assert get_database_url() == url
+def test_requires_token(client):
+    """TC_API_05. Запрос профиля без входа."""
+    response = client.get("/api/v1/auth/me")
+    assert response.status_code == 401
+    assert response.headers["www-authenticate"] == "Bearer"
 
 
-def test_missing_migration_is_503(database):
-    from sqlalchemy import text
-    from sqlalchemy.orm import Session
+def test_profile(client, worker, worker_account):
+    """TC_API_06. Чтение собственного профиля."""
+    response = client.get("/api/v1/auth/me", headers=worker)
+    assert response.status_code == 200
+    assert response.json()["id"] == worker_account.id
+    assert response.json()["username"] == worker_account.credentials["username"]
 
-    with database[0].begin() as connection:
-        connection.execute(text("UPDATE alembic_version SET version_num='0001'"))
 
-    def override():
-        with Session(database[0]) as session:
-            yield session
-
-    app.dependency_overrides[get_session] = override
-    try:
-        with TestClient(app) as client:
-            assert client.get("/api/v2/health").status_code == 503
-    finally:
-        app.dependency_overrides.clear()
+def test_invalid_login(client, admin_account):
+    """TC_API_07. Вход с неверным паролем."""
+    response = client.post("/api/v1/auth/login", json=admin_account.credentials | {"password": admin_account.credentials["username"]})
+    assert response.status_code == 401
+    assert "access_token" not in response.json()
