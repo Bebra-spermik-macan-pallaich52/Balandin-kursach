@@ -1,4 +1,4 @@
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = ["."]
+testpaths = ["07_final_api/tests", "07_final_api/tests_http"]
+pythonpath = ["07_final_api"]
 addopts = "-ra"

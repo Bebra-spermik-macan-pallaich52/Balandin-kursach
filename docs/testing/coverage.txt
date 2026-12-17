@@ -1,0 +1,46 @@
+Name                                   Stmts   Miss  Cover   Missing
+--------------------------------------------------------------------
+app/__init__.py                            0      0   100%
+app/access.py                             14      1    93%   13
+app/api/__init__.py                        0      0   100%
+app/api/controllers/__init__.py            0      0   100%
+app/api/controllers/auth.py               59      0   100%
+app/api/controllers/departments.py        43      0   100%
+app/api/controllers/employees.py          74      3    96%   36, 38, 122
+app/api/controllers/reports.py            72      2    97%   103, 139
+app/api/controllers/tasks.py              76      2    97%   53, 58
+app/api/documentation.py                  33      6    82%   24, 28, 34, 44, 64, 68
+app/api/v1/__init__.py                     5      0   100%
+app/api/v2/__init__.py                    25      0   100%
+app/config.py                             12      1    92%   15
+app/core/__init__.py                       0      0   100%
+app/core/journal.py                        9      0   100%
+app/database.py                            3      0   100%
+app/db/__init__.py                         0      0   100%
+app/db/session.py                          7      2    71%   10-11
+app/errors.py                              6      0   100%
+app/main.py                               27      3    89%   34-35, 39
+app/models/__init__.py                    10      0   100%
+app/models/base.py                         8      0   100%
+app/models/department.py                  13      0   100%
+app/models/employee.py                    20      0   100%
+app/models/employee_personal_data.py      17      0   100%
+app/models/role.py                        10      0   100%
+app/models/task.py                        34      0   100%
+app/models/task_status.py                  9      0   100%
+app/models/task_status_history.py         19      0   100%
+app/models/user.py                        15      0   100%
+app/schemas/__init__.py                   27      0   100%
+app/schemas/base.py                       35      2    94%   36, 47
+app/schemas/department.py                 14      0   100%
+app/schemas/employee.py                   30      0   100%
+app/schemas/history.py                     9      0   100%
+app/schemas/personal.py                   15      0   100%
+app/schemas/task.py                       40      0   100%
+app/security.py                           50      6    88%   42-43, 51, 78-80
+app/services/__init__.py                   0      0   100%
+app/services/records.py                   31      6    81%   20, 35-43
+app/services/report_files.py              47      0   100%
+app/validation.py                          6      0   100%
+--------------------------------------------------------------------
+TOTAL                                    924     34    96%
