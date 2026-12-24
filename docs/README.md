@@ -4,6 +4,8 @@
 
 ## Курсовая работа
 
+- [Пояснительная записка для Word 2007 (.doc)](coursework/PZ_Balandin_Word2007.doc)
+
 - [Индивидуальное задание](coursework/Баландин.pdf) и [матрица требований](coursework/REQUIREMENTS.md)
 - [Пояснительная записка DOCX](coursework/Пояснительная_записка.docx) · [PDF](coursework/Пояснительная_записка.pdf) · [Исходный текст](coursework.md)
 - [Порядок демонстрации](coursework/ПЕРЕД_СДАЧЕЙ.md)

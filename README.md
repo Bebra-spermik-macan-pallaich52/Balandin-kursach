@@ -12,6 +12,8 @@ REST-сервис курсового проекта Баландина Артё�
 
 ## Материалы
 
+- [Пояснительная записка для Word 2007 (.doc)](docs/coursework/PZ_Balandin_Word2007.doc)
+
 - [Записка Word](docs/coursework/Пояснительная_записка.docx) · [PDF](docs/coursework/Пояснительная_записка.pdf) · [Требования](docs/coursework/REQUIREMENTS.md)
 - [Руководство пользователя](docs/guides/USER_GUIDE.md) · [Описание API v1 и v2](docs/api/API.md)
 - [Схемы](docs/diagrams/README.md) · [Словарь данных](docs/database/DATA_DICTIONARY.md)
