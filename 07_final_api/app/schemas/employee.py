@@ -1,4 +1,5 @@
 from pydantic import (
+    ConfigDict,
     StrictBool,
 )
 
@@ -16,6 +17,23 @@ from .base import (
 
 
 class EmployeeCreate(InputModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "department_id": 1,
+                    "last_name": "Соколов",
+                    "first_name": "Павел",
+                    "middle_name": "Игоревич",
+                    "position": "Инженер",
+                    "email": "sokolov@example.test",
+                    "phone": "+79123456789",
+                    "is_active": True,
+                }
+            ]
+        }
+    )
+
     department_id: Identifier
     last_name: PersonName
     first_name: PersonName
@@ -27,6 +45,11 @@ class EmployeeCreate(InputModel):
 
 
 class EmployeeUpdate(PartialInput):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [{"position": "Старший инженер", "phone": "+79123456780"}]
+        }
+    )
     nullable_fields = {"middle_name"}
 
     department_id: Identifier | None = None

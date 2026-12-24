@@ -31,9 +31,9 @@ app/models/task_status.py                  9      0   100%
 app/models/task_status_history.py         19      0   100%
 app/models/user.py                        15      0   100%
 app/schemas/__init__.py                   27      0   100%
-app/schemas/base.py                       35      2    94%   36, 47
+app/schemas/base.py                       55      2    96%   93, 104
 app/schemas/department.py                 14      0   100%
-app/schemas/employee.py                   30      0   100%
+app/schemas/employee.py                   32      0   100%
 app/schemas/history.py                     9      0   100%
 app/schemas/personal.py                   15      0   100%
 app/schemas/task.py                       40      0   100%
@@ -43,4 +43,4 @@ app/services/records.py                   31      6    81%   20, 35-43
 app/services/report_files.py              47      0   100%
 app/validation.py                          6      0   100%
 --------------------------------------------------------------------
-TOTAL                                    924     34    96%
+TOTAL                                    946     34    96%

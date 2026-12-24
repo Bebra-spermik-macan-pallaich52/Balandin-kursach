@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
-from secrets import randbelow, token_hex, token_urlsafe
+from string import ascii_lowercase
+from secrets import choice, randbelow, token_hex, token_urlsafe
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -18,10 +19,14 @@ def department_data():
     return {"code": token_hex(5), "name": token_hex(10)}
 
 
+def random_word():
+    return "".join(choice(ascii_lowercase) for _ in range(12)).capitalize()
+
+
 def employee_data(department_id):
     return {
-        "department_id": department_id, "last_name": token_hex(8),
-        "first_name": token_hex(6), "position": token_hex(6),
+        "department_id": department_id, "last_name": random_word(),
+        "first_name": random_word(), "position": random_word(),
         "email": f"{token_hex(8)}@example.test", "phone": digits(11),
     }
 
@@ -244,3 +249,25 @@ def disabled_worker(client, admin, worker, worker_account):
 def deleted_task(client, head, task):
     client.delete(f"/api/v1/tasks/{task['id']}", headers=head).raise_for_status()
     return task["id"]
+
+
+@pytest.fixture
+def invalid_names(new_employee):
+    return new_employee | {
+        "last_name": new_employee["last_name"] + digits(2),
+        "first_name": digits(5),
+        "middle_name": random_word() + "-",
+    }
+
+
+@pytest.fixture
+def invalid_contacts(replacement_employee):
+    return replacement_employee | {
+        "phone": digits(9),
+        "email": token_hex(6) + ".." + replacement_employee["email"],
+    }
+
+
+@pytest.fixture
+def invalid_position():
+    return {"position": digits(8)}

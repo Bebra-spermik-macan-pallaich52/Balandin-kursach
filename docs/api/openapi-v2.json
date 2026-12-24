@@ -1828,7 +1828,8 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 100
+                "maxLength": 100,
+                "minLength": 1
               },
               {
                 "type": "null"
@@ -1845,14 +1846,14 @@
           "email": {
             "type": "string",
             "maxLength": 254,
-            "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+            "format": "email",
             "title": "Email"
           },
           "phone": {
             "type": "string",
-            "maxLength": 30,
-            "minLength": 1,
-            "title": "Phone"
+            "pattern": "^\\+?[0-9]{10,15}$",
+            "title": "Phone",
+            "description": "От 10 до 15 цифр без разделителей, в начале допустим +"
           },
           "is_active": {
             "type": "boolean",
@@ -1870,7 +1871,19 @@
           "email",
           "phone"
         ],
-        "title": "EmployeeCreate"
+        "title": "EmployeeCreate",
+        "examples": [
+          {
+            "department_id": 1,
+            "email": "sokolov@example.test",
+            "first_name": "Павел",
+            "is_active": true,
+            "last_name": "Соколов",
+            "middle_name": "Игоревич",
+            "phone": "+79123456789",
+            "position": "Инженер"
+          }
+        ]
       },
       "EmployeeRead": {
         "properties": {
@@ -1989,7 +2002,8 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 100
+                "maxLength": 100,
+                "minLength": 1
               },
               {
                 "type": "null"
@@ -2015,7 +2029,7 @@
               {
                 "type": "string",
                 "maxLength": 254,
-                "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+                "format": "email"
               },
               {
                 "type": "null"
@@ -2027,8 +2041,8 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 30,
-                "minLength": 1
+                "pattern": "^\\+?[0-9]{10,15}$",
+                "description": "От 10 до 15 цифр без разделителей, в начале допустим +"
               },
               {
                 "type": "null"
@@ -2050,7 +2064,13 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "title": "EmployeeUpdate"
+        "title": "EmployeeUpdate",
+        "examples": [
+          {
+            "phone": "+79123456780",
+            "position": "Старший инженер"
+          }
+        ]
       },
       "HTTPValidationError": {
         "properties": {
